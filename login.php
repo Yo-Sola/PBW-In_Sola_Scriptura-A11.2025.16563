@@ -1,3 +1,11 @@
+<?php 
+session_start(); 
+include "koneksi.php";
+if (isset($_SESSION['username'])) { 
+	header("location:admin.php"); 
+}
+?>
+
 <!doctype html>
 <html lang="en">
 
@@ -70,43 +78,41 @@
 
                 <div class="mt-3 text-center small">
                     <?php
-                    $username = "admin";
-                    $password = "admin123";
-                    //check apakah ada request dengan method POST yang dilakukan
                     if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-                        // ambil nilai input 
                         $userInput = $_POST['user'];
                         $passInput = $_POST['pass'];
 
-                        // Cek username kosong
                         if ($userInput == "") {
                             echo "Username tidak boleh kosong!";
-                            exit; // hentikan proses
                         }
 
-                        // Cek password kosong
                         if ($passInput == "") {
                             echo "Password tidak boleh kosong!";
-                            exit; // hentikan proses
                         }
+                        $username = $userInput;
+                        $password = md5($passInput);
 
-                        //jika lolos semua validasi 
-                        //tampilkan isi dari variable array POST menggunakan perulangan
-                        foreach($_POST as $key => $val){
-                            echo $key . " : " . $val . "<br>";
-                        }
+                        $stmt = $conn->prepare("SELECT * FROM user WHERE username=? AND password=?");
+                        $stmt->bind_param("ss", $username, $password);
+                        $stmt->execute();
+                        $hasil = $stmt->get_result();
+                        $row = $hasil->fetch_array(MYSQLI_ASSOC);
 
-                        //jika lolos semua validasi 
-                        //check apakah username dan password yang di POST sama dengan data dummy
-                        if ($userInput == $username AND $passInput == $password) {
-                            // echo "Username dan Password Benar";
-                            $newUrl = "index.html";
-                            echo "<script>window.location.href = '$newUrl';</script>";
-                            exit();
+                        if (!empty($row)) { 
+                            $_SESSION['username'] = $username;
+                            header("location:admin.php");
                         } else {
-                            echo "Username dan Password Salah";
+                            header("location:login.php");
                         }
+                        // if (!empty($row)) {
+                        //     // echo "Username dan Password Benar";
+                        //     $newUrl = "index.html";
+                        //     echo "<script>window.location.href = '$newUrl';</script>";
+                        //     exit();
+                        // } else {
+                        //     echo "Username dan Password Salah";
+                        // }
                     }
                     ?>
                 </div>
@@ -119,21 +125,19 @@
             const user = document.getElementById("user").value.trim();
             const pass = document.getElementById("pass").value.trim();  
 
-            // Cek username kosong
             if (user === "") {
                 alert("Username tidak boleh kosong!");
-                event.preventDefault(); // stop submit (stop kirim data dari form ke server)
+                event.preventDefault(); 
                 return;
             }
 
             // Cek password kosong
             if (pass === "") {
                 alert("Password tidak boleh kosong!");
-                event.preventDefault(); // stop submit (stop kirim data dari form ke server)
+                event.preventDefault(); 
                 return;
             }
 
-            // Jika lolos semua validasi, form akan submit (kirim data dari form ke server)
         });
     </script>
 
