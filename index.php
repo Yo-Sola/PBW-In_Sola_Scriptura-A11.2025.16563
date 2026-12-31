@@ -1,3 +1,4 @@
+<?php date_default_timezone_set('Asia/Jakarta'); ?>
 <!doctype html>
 <html lang="en">
 
@@ -461,7 +462,7 @@
             </a>
         </div>
         <div class="text-body-secondary small">
-            In Sola Scriptura &copy; 2026
+            In Sola Scriptura &copy; <?= date('Y') ?>
         </div>
     </footer>
 
@@ -515,7 +516,7 @@
             themeSwitch.checked = false;
         }
 
-        themeSwitch.addEventListener('change', function () {
+        themeSwitch.addEventListener('change', function() {
             switch (this.checked) {
                 case true:
                     document.documentElement.setAttribute("data-bs-theme", "dark");
@@ -532,10 +533,13 @@
     <script type="text/javascript">
         const backToTop = document.getElementById("backToTop");
 
-        backToTop.addEventListener("click", function () {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+        backToTop.addEventListener("click", function() {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
         });
-        window.addEventListener("scroll", function () {
+        window.addEventListener("scroll", function() {
             if (window.scrollY > 300) {
                 backToTop.classList.remove("d-none");
                 backToTop.classList.add("d-block");

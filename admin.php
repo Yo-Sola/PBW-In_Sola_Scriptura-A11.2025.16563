@@ -1,36 +1,45 @@
 <?php
 session_start();
+require_once __DIR__ . '/config/koneksi.php';
 
-include "koneksi.php";
-
-// Cek jika belum ada user yang login, arahkan ke halaman login
 if (!isset($_SESSION['username'])) {
-    header("location:login.php");
+    header('Location: login.php');
     exit;
 }
 
-$page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
+$allowedPages = [
+    'article' => ['title' => 'Article', 'file' => 'pages/article.php'],
+    'gallery' => ['title' => 'Gallery', 'file' => 'pages/gallery.php'],
+    'ai_logs' => ['title' => 'Log AI',  'file' => 'pages/ai_logs.php'],
+];
+
+$page = isset($_GET['page']) ? (string) $_GET['page'] : 'article';
+if (!array_key_exists($page, $allowedPages)) {
+    $page = 'article';
+}
+
+$activePage = $allowedPages[$page];
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Daily Journal | Admin</title>
+    <title>My Daily Journal | Admin - <?= htmlspecialchars($activePage['title'], ENT_QUOTES, 'UTF-8') ?></title>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <link rel="icon" href="assets/img/SolaDev.png" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 </head>
 
 <body class="d-flex flex-column min-vh-100 bg-body">
     <!-- nav begin -->
     <nav class="navbar navbar-expand-lg bg-body border-bottom sticky-top shadow-sm py-3">
         <div class="container">
-            <a class="navbar-brand fw-bold text-primary" target="_blank" href="index.html">My Daily Journal</a>
+            <!-- Nanti di Langkah 3.5 diubah ke index.php -->
+            <a class="navbar-brand fw-bold text-primary" target="_blank" href="index.php">My Daily Journal</a>
             <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
                 aria-label="Toggle navigation">
@@ -39,17 +48,23 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center gap-lg-1">
                     <li class="nav-item">
-                        <a class="nav-link px-3 <?= $page == 'dashboard' ? 'active fw-semibold text-primary' : '' ?>"
-                            href="admin.php?page=dashboard">Dashboard</a>
+                        <a class="nav-link px-3 <?= $page === 'article' ? 'active fw-semibold text-primary' : '' ?>"
+                            href="admin.php?page=article">Article</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 <?= $page == 'article' ? 'active fw-semibold text-primary' : '' ?>"
-                            href="admin.php?page=article">Article</a>
+                        <a class="nav-link px-3 <?= $page === 'gallery' ? 'active fw-semibold text-primary' : '' ?>"
+                            href="admin.php?page=gallery">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-3 <?= $page === 'ai_logs' ? 'active fw-semibold text-primary' : '' ?>"
+                            href="admin.php?page=ai_logs">
+                            <i class="bi bi-activity me-1"></i>Log AI
+                        </a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle px-3 text-primary fw-bold" href="#" role="button"
                             data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-person-circle me-1"></i><?= htmlspecialchars($_SESSION['username']) ?>
+                            <i class="bi bi-person-circle me-1"></i><?= htmlspecialchars((string) $_SESSION['username'], ENT_QUOTES, 'UTF-8') ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end rounded-3 shadow-sm">
                             <li>
@@ -78,17 +93,18 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
     <!-- content begin -->
     <section id="content" class="py-5 flex-grow-1">
         <div class="container">
+            <h4 class="fw-bold display-6 pb-2 mb-4 border-bottom border-primary-subtle">
+                <?= htmlspecialchars($activePage['title'], ENT_QUOTES, 'UTF-8') ?>
+            </h4>
             <?php
-            if (isset($_GET['page'])) {
-            ?>
-                <h4 class="fw-bold display-6 pb-2 mb-4 border-bottom border-primary-subtle text-capitalize"><?= htmlspecialchars($_GET['page']) ?></h4>
-                <?php
-                include($_GET['page'] . ".php");
+            $targetFile = __DIR__ . '/' . $activePage['file'];
+            if (file_exists($targetFile)) {
+                include $targetFile;
             } else {
-            ?>
-                <h4 class="fw-bold display-6 pb-2 mb-4 border-bottom border-primary-subtle">Dashboard</h4>
-                <?php
-                include("dashboard.php");
+                echo '<div class="alert alert-info rounded-4 shadow-sm">'
+                    . 'Halaman <strong>' . htmlspecialchars($activePage['title'], ENT_QUOTES, 'UTF-8') . '</strong>'
+                    . ' belum dibuat (lanjut ke Langkah 3.4 untuk menambahkan CRUD Gallery).'
+                    . '</div>';
             }
             ?>
         </div>
@@ -134,7 +150,7 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
             themeSwitch.checked = false;
         }
 
-        themeSwitch.addEventListener('change', function () {
+        themeSwitch.addEventListener('change', function() {
             if (this.checked) {
                 document.documentElement.setAttribute("data-bs-theme", "dark");
                 localStorage.setItem('theme', 'dark');

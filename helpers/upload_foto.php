@@ -17,9 +17,9 @@ function upload_foto($File)
     // Ekstensi yang diizinkan
     $Allowed = array('jpg', 'png', 'jpeg', 'gif');
 
-    // Cek ukuran file (maksimal 500KB)
+    // Cek ukuran file (maksimal 500KB; ganti ke 2097152 & teksnya jika mau 2MB)
     if ($FileSize > 500000) {
-        $message .= "Sorry, your file is too large, max 500KB. ";
+        $message .= "Sorry, your file is too large, max 2MB. ";
         $uploadOk = 0;
     }
 
@@ -29,14 +29,25 @@ function upload_foto($File)
         $uploadOk = 0;
     }
 
+    // [TAMBAHAN] Cek isi asli file benar-benar gambar (mencegah file lain ganti ekstensi)
+    if ($uploadOk == 1) {
+        $ImgInfo = (!empty($TmpLocation) && file_exists($TmpLocation)) ? @getimagesize($TmpLocation) : false;
+        $AllowedMime = array('image/jpeg', 'image/png', 'image/gif');
+        if ($ImgInfo === false || !in_array($ImgInfo['mime'], $AllowedMime, true)) {
+            $message .= "Sorry, file is not a valid image. ";
+            $uploadOk = 0;
+        }
+    }
+
     // Proses upload jika lolos validasi
     if ($uploadOk == 0) {
         $message .= "Sorry, your file was not uploaded. ";
         $hasil['status'] = false;
     } else {
-        // Buat nama file baru berdasarkan waktu agar unik
-        $NewName = date("YmdHis") . '.' . $FileExt;
-        $UploadDestination = "assets/img/" . $NewName;
+        // [DIUBAH] Tambah 8 karakter acak agar tidak bentrok jika upload di detik yang sama
+        $NewName = date("YmdHis") . '_' . bin2hex(random_bytes(4)) . '.' . $FileExt;
+        // $UploadDestination = "assets/img/" . $NewName;
+        $UploadDestination = dirname(__DIR__) . "/assets/img/" . $NewName;
 
         if (move_uploaded_file($TmpLocation, $UploadDestination)) {
             $message .= $NewName;
@@ -50,4 +61,3 @@ function upload_foto($File)
     $hasil['message'] = $message;
     return $hasil;
 }
-?>

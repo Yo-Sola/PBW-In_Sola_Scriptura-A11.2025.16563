@@ -1,2 +1,8 @@
 *.zip
 link.txt
+config/ai_config.php
+test_image_ai.php
+cek_model.php
+buat_hash.php
+*.log
+.vscode/
